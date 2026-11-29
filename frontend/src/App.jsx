@@ -1,13 +1,17 @@
 import { useState } from "react";
-import { Link, Routes, Route } from "react-router-dom";
+import { Link, Navigate, Routes, Route } from "react-router-dom";
+import { useAuth } from "./auth/contexto";
 import Noticias from "./pages/Noticias";
 import Discentes from "./pages/Discentes";
 import Grupos from "./pages/Grupos";
 import Grade from "./pages/Grade";
 import Faq from "./pages/Faq";
+import Login from "./pages/Login";
+import Admin from "./pages/Admin";
 
 function App() {
   const [busca, setBusca] = useState("");
+  const { usuario, sair } = useAuth();
 
   return (
     <>
@@ -18,31 +22,52 @@ function App() {
           <Link to="/grupos">Grupos de Pesquisa</Link>
           <Link to="/grade">Grade</Link>
           <Link to="/faq">Dúvidas</Link>
+          {usuario?.papel === "admin" && <Link to="/admin">Painel</Link>}
         </nav>
 
-        <form className="busca" onSubmit={(e) => e.preventDefault()}>
-          <input
-            type="search"
-            placeholder="Pesquisar..."
-            value={busca}
-            onChange={(e) => setBusca(e.target.value)}
-          />
-        </form>
+        <div className="lado-direito">
+          <form className="busca" onSubmit={(e) => e.preventDefault()}>
+            <input
+              type="search"
+              placeholder="Pesquisar..."
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
+            />
+          </form>
+
+          {usuario ? (
+            <div className="usuario">
+              <span>{usuario.nome}</span>
+              <button type="button" className="sair" onClick={sair}>
+                Sair
+              </button>
+            </div>
+          ) : (
+            <Link to="/login">Entrar</Link>
+          )}
+        </div>
       </header>
 
-      {/* <main>
+      <main>
         <Routes>
           <Route path="/" element={<Noticias />} />
           <Route path="/discentes" element={<Discentes />} />
           <Route path="/grupos" element={<Grupos />} />
           <Route path="/grade" element={<Grade />} />
           <Route path="/faq" element={<Faq />} />
+          <Route path="/login" element={<Login />} />
+          <Route
+            path="/admin"
+            element={
+              usuario?.papel === "admin" ? <Admin /> : <Navigate to="/login" />
+            }
+          />
         </Routes>
       </main>
 
       <footer>
         <p>UFPI - Campus Senador Helvídio Nunes de Barros</p>
-      </footer> */}
+      </footer>
     </>
   );
 }
