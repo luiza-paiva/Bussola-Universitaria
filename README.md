@@ -13,9 +13,15 @@ Sistema web que reúne notícias da universidade, discentes, grupos de pesquisa,
 
 ## Tecnologias
 
+- Front-end: React (Vite)
 - Back-end: FastAPI (Python)
 - Banco de dados: PostgreSQL
-- Front-end: SPA consumindo a API REST
+
+## Estrutura
+
+- backend/: API em FastAPI
+- frontend/: SPA em React (Vite)
+- docs/: documentação da entrega
 
 ## Como executar
 
@@ -36,8 +42,26 @@ uvicorn app.main:app --reload
 
 O servidor sobe em `http://127.0.0.1:8000`. A documentação interativa da API (Swagger) fica em `http://127.0.0.1:8000/docs`.
 
+### Front-end
+
+Em outro terminal, a partir da raiz do projeto:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Aplicação em `http://localhost:5173`.
+
 ### Testes
 
 ```powershell
+cd backend
 pytest
 ```
+
+## Equipe
+
+- Luiza
+- Victor
