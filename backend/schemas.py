@@ -88,9 +88,10 @@ class RespostaOut(BaseModel):
 
 
 class TopicoCreate(BaseModel):
-    titulo: str = Field(..., min_length=3, max_length=200)
-    descricao: str = Field(..., min_length=3)
-    autor_id: int
+    titulo: str
+    descricao: str
+    categoria: Optional[str] = "Vida Universitária"
+    autor_id: Optional[int] = None
     anonimo: bool = False
 
 

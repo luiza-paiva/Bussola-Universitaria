@@ -1,8 +1,21 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth/contexto";
-import { apiGet, apiPost } from "../services/api";
+import { apiDelete, apiGet, apiPost, apiPut, apiUpload } from "../services/api";
 import "../styles/Forum.css";
+
+const CATEGORIAS_FORUM = [
+  "Regimento Acadêmico",
+  "Bolsas e Auxílios",
+  "Monitoria",
+  "Iniciação Científica",
+  "Vida Universitária",
+  "Mapa do Campus",
+];
+
+function ehImagem(url = "") {
+  return /\.(png|jpe?g|webp|gif)$/i.test(url);
+}
 
 function IconeUsuario() {
   return (
@@ -49,17 +62,43 @@ function IconeBalaoContador() {
   );
 }
 
+function ExibicaoAnexo({ url, nome }) {
+  if (!url) return null;
+
+  if (ehImagem(url)) {
+    return (
+      <div className="anexoImagemBox">
+        <a href={url} target="_blank" rel="noreferrer">
+          <img src={url} alt={nome || "Imagem anexada"} className="anexoImagemPreview" />
+        </a>
+      </div>
+    );
+  }
+
+  return (
+    <a href={url} target="_blank" rel="noreferrer" className="anexoDocumentoLink">
+      📎 {nome || "Abrir documento anexado"}
+    </a>
+  );
+}
+
 function Forum({ busca = "" }) {
   const { usuario, entrarAnonimo } = useAuth();
 
   const [topicos, setTopicos] = useState([]);
   const [titulo, setTitulo] = useState("");
   const [descricao, setDescricao] = useState("");
+  const [categoriaNova, setCategoriaNova] = useState("Vida Universitária");
   const [anonimo, setAnonimo] = useState(false);
+  const [arquivoTopico, setArquivoTopico] = useState(null);
+
+  const [filtroCategoria, setFiltroCategoria] = useState("todas");
+  const [filtroStatus, setFiltroStatus] = useState("todos");
 
   const [respostasAbertas, setRespostasAbertas] = useState({});
   const [caixaRespostaAberta, setCaixaRespostaAberta] = useState({});
   const [respostasTexto, setRespostasTexto] = useState({});
+  const [arquivosResposta, setArquivosResposta] = useState({});
 
   const [carregando, setCarregando] = useState(true);
   const [enviando, setEnviando] = useState(false);
@@ -95,6 +134,13 @@ function Forum({ busca = "" }) {
   }, []);
 
   const podeResponder = Boolean(usuario && !usuario.anonimo);
+  const ehAdmin = Boolean(
+    usuario &&
+      !usuario.anonimo &&
+      (usuario.papel === "admin" ||
+        usuario.perfil === "coordenador" ||
+        usuario.perfil === "admin")
+  );
 
   async function handleCriarTopico(e) {
     e.preventDefault();
@@ -104,16 +150,25 @@ function Forum({ busca = "" }) {
       setEnviando(true);
       setErro("");
 
+      let dadosAnexo = { anexo_url: null, anexo_nome: null };
+      if (arquivoTopico) {
+        dadosAnexo = await apiUpload("/forum/upload", arquivoTopico);
+      }
+
       await apiPost("/forum/topicos", {
         titulo: titulo.trim(),
         descricao: descricao.trim(),
+        categoria: categoriaNova,
         autor_id: usuario.anonimo ? null : usuario.id,
         anonimo: Boolean(usuario.anonimo || anonimo),
+        anexo_url: dadosAnexo.anexo_url,
+        anexo_nome: dadosAnexo.anexo_nome,
       });
 
       setTitulo("");
       setDescricao("");
       setAnonimo(false);
+      setArquivoTopico(null);
       await carregarTopicos();
     } catch (err) {
       setErro(err.message || "Erro ao publicar dúvida.");
@@ -127,16 +182,26 @@ function Forum({ busca = "" }) {
     if (!podeResponder) return;
 
     const conteudo = (respostasTexto[topicoId] || "").trim();
-    if (!conteudo) return;
+    const arquivo = arquivosResposta[topicoId];
+    if (!conteudo && !arquivo) return;
 
     try {
       setErro("");
+
+      let dadosAnexo = { anexo_url: null, anexo_nome: null };
+      if (arquivo) {
+        dadosAnexo = await apiUpload("/forum/upload", arquivo);
+      }
+
       await apiPost(`/forum/topicos/${topicoId}/respostas`, {
-        conteudo,
+        conteudo: conteudo || "Anexo enviado.",
         autor_id: usuario.id,
+        anexo_url: dadosAnexo.anexo_url,
+        anexo_nome: dadosAnexo.anexo_nome,
       });
 
       setRespostasTexto((prev) => ({ ...prev, [topicoId]: "" }));
+      setArquivosResposta((prev) => ({ ...prev, [topicoId]: null }));
       setCaixaRespostaAberta((prev) => ({ ...prev, [topicoId]: false }));
       setRespostasAbertas((prev) => ({ ...prev, [topicoId]: true }));
       await carregarTopicos();
@@ -145,35 +210,73 @@ function Forum({ busca = "" }) {
     }
   }
 
-  function alternarRespostas(topicoId) {
-    setRespostasAbertas((prev) => ({
-      ...prev,
-      [topicoId]: !prev[topicoId],
-    }));
+  async function handleMarcarSolucao(respostaId) {
+    if (!podeResponder) return;
+    try {
+      setErro("");
+      await apiPut(`/forum/respostas/${respostaId}/solucao?usuario_id=${usuario.id}`, {});
+      await carregarTopicos();
+    } catch (err) {
+      setErro(err.message || "Erro ao marcar solução.");
+    }
   }
 
-  function abrirCaixaResposta(topicoId) {
-    setCaixaRespostaAberta((prev) => ({
-      ...prev,
-      [topicoId]: !prev[topicoId],
-    }));
+  async function handleExcluirTopico(topicoId) {
+    if (!ehAdmin) return;
+    const confirmar = window.confirm("Deseja realmente excluir este tópico e suas respostas?");
+    if (!confirmar) return;
+
+    try {
+      setErro("");
+      await apiDelete(`/forum/topicos/${topicoId}?moderador_id=${usuario.id}`);
+      await carregarTopicos();
+    } catch (err) {
+      setErro(err.message || "Erro ao excluir tópico.");
+    }
+  }
+
+  async function handleExcluirResposta(respostaId) {
+    if (!ehAdmin) return;
+    const confirmar = window.confirm("Deseja realmente excluir esta resposta?");
+    if (!confirmar) return;
+
+    try {
+      setErro("");
+      await apiDelete(`/forum/respostas/${respostaId}?moderador_id=${usuario.id}`);
+      await carregarTopicos();
+    } catch (err) {
+      setErro(err.message || "Erro ao excluir resposta.");
+    }
+  }
+
+  function podeGerenciarSolucao(topico) {
+    if (!podeResponder) return false;
+    const ehDono = topico.autor_id !== null && topico.autor_id === usuario.id;
+    const ehStaff = ["coordenador", "admin", "docente"].includes(usuario.perfil);
+    return ehDono || ehStaff;
   }
 
   const termo = busca.trim().toLowerCase();
-  const topicosFiltrados = termo
-    ? topicos.filter((t) => {
-        const noTitulo = (t.titulo || "").toLowerCase().includes(termo);
-        const naDesc = (t.descricao || "").toLowerCase().includes(termo);
-        const nasResp = (t.respostas || []).some((r) =>
-          (r.conteudo || "").toLowerCase().includes(termo)
-        );
-        return noTitulo || naDesc || nasResp;
-      })
-    : topicos;
+  const topicosFiltrados = topicos.filter((t) => {
+    if (filtroCategoria !== "todas" && (t.categoria || "Vida Universitária") !== filtroCategoria) {
+      return false;
+    }
+    if (filtroStatus === "resolvido" && !t.resolvido) return false;
+    if (filtroStatus === "aberto" && t.resolvido) return false;
+
+    if (!termo) return true;
+    const noTitulo = (t.titulo || "").toLowerCase().includes(termo);
+    const naDesc = (t.descricao || "").toLowerCase().includes(termo);
+    const naCat = (t.categoria || "").toLowerCase().includes(termo);
+    const nasResp = (t.respostas || []).some((r) =>
+      (r.conteudo || "").toLowerCase().includes(termo)
+    );
+    return noTitulo || naDesc || naCat || nasResp;
+  });
 
   return (
     <section className="forumContainer">
-      <h2>Fórum</h2>
+      <h2>Fórum Acadêmico</h2>
 
       {erro && <p role="alert">{erro}</p>}
 
@@ -198,13 +301,27 @@ function Forum({ busca = "" }) {
         <form className="formTopico" onSubmit={handleCriarTopico}>
           <h3>Nova Pergunta</h3>
 
-          <input
-            type="text"
-            placeholder="Título resumido da dúvida"
-            value={titulo}
-            onChange={(e) => setTitulo(e.target.value)}
-            required
-          />
+          <div className="linhaFormTopico">
+            <input
+              type="text"
+              placeholder="Título resumido da dúvida"
+              value={titulo}
+              onChange={(e) => setTitulo(e.target.value)}
+              required
+            />
+
+            <select
+              value={categoriaNova}
+              onChange={(e) => setCategoriaNova(e.target.value)}
+              aria-label="Categoria da dúvida"
+            >
+              {CATEGORIAS_FORUM.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+          </div>
 
           <textarea
             placeholder="Escreva sua pergunta aqui..."
@@ -213,16 +330,28 @@ function Forum({ busca = "" }) {
             required
           />
 
-          {!usuario.anonimo && (
-            <label className="checkAnonimo">
+          <div className="rodapeFormTopico">
+            <label className="botaoAnexoLabel">
+              📎 {arquivoTopico ? arquivoTopico.name : "Anexar imagem ou documento"}
               <input
-                type="checkbox"
-                checked={anonimo}
-                onChange={(e) => setAnonimo(e.target.checked)}
+                type="file"
+                accept=".png,.jpg,.jpeg,.webp,.gif,.pdf,.doc,.docx"
+                onChange={(e) => setArquivoTopico(e.target.files?.[0] || null)}
+                hidden
               />
-              Publicar como Anônimo
             </label>
-          )}
+
+            {!usuario.anonimo && (
+              <label className="checkAnonimo">
+                <input
+                  type="checkbox"
+                  checked={anonimo}
+                  onChange={(e) => setAnonimo(e.target.checked)}
+                />
+                Publicar como Anônimo
+              </label>
+            )}
+          </div>
 
           <button
             type="submit"
@@ -234,8 +363,35 @@ function Forum({ busca = "" }) {
         </form>
       )}
 
+      <div className="barraFiltrosForum">
+        <select
+          value={filtroCategoria}
+          onChange={(e) => setFiltroCategoria(e.target.value)}
+          aria-label="Filtrar por categoria"
+        >
+          <option value="todas">Todas as categorias</option>
+          {CATEGORIAS_FORUM.map((cat) => (
+            <option key={cat} value={cat}>
+              {cat}
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={filtroStatus}
+          onChange={(e) => setFiltroStatus(e.target.value)}
+          aria-label="Filtrar por status"
+        >
+          <option value="todos">Todos os status</option>
+          <option value="aberto">Em aberto</option>
+          <option value="resolvido">Resolvidos</option>
+        </select>
+      </div>
+
       {carregando ? (
         <p>Carregando tópicos...</p>
+      ) : topicosFiltrados.length === 0 ? (
+        <p>Nenhum tópico encontrado para os filtros selecionados.</p>
       ) : (
         <div className="listaTopicosBaloes">
           {topicosFiltrados.map((topico) => {
@@ -246,32 +402,61 @@ function Forum({ busca = "" }) {
 
             return (
               <div key={topico.id} className="grupoTopico">
-                {/* Balão Branco da Pergunta */}
                 <article className="balaoPergunta">
-                  <div className="cabecalhoBalao">
-                    <span className="avatarBalao">
-                      <IconeUsuario />
-                    </span>
-                    <span className="autorBalao">
-                      {topico.anonimo
-                        ? "Anônimo"
-                        : topico.autor_exibicao || "Usuário"}
-                    </span>
+                  <div className="cabecalhoBalaoEspacado">
+                    <div className="cabecalhoBalao">
+                      <span className="avatarBalao">
+                        <IconeUsuario />
+                      </span>
+                      <span className="autorBalao">
+                        {topico.anonimo
+                          ? "Anônimo"
+                          : topico.autor_exibicao || "Usuário"}
+                      </span>
+                    </div>
+
+                    <div className="tagsTopicoBalao">
+                      <span className="tagCategoriaBalao">
+                        {topico.categoria || "Vida Universitária"}
+                      </span>
+                      {topico.resolvido && (
+                        <span className="tagResolvidoBalao">✓ Resolvido</span>
+                      )}
+                      {ehAdmin && (
+                        <button
+                          type="button"
+                          className="botaoExcluirModeracao"
+                          onClick={() => handleExcluirTopico(topico.id)}
+                          title="Excluir publicação"
+                        >
+                          Excluir
+                        </button>
+                      )}
+                    </div>
                   </div>
 
                   {topico.titulo && (
                     <p className="tituloBalao">{topico.titulo}</p>
                   )}
                   <p className="textoBalao">{topico.descricao}</p>
+
+                  <ExibicaoAnexo
+                    url={topico.anexo_url}
+                    nome={topico.anexo_nome}
+                  />
                 </article>
 
-                {/* Botões Responder e Contador de Respostas */}
                 <div className="acoesBalao">
                   {podeResponder && (
                     <button
                       type="button"
                       className="botaoResponderPill"
-                      onClick={() => abrirCaixaResposta(topico.id)}
+                      onClick={() =>
+                        setCaixaRespostaAberta((prev) => ({
+                          ...prev,
+                          [topico.id]: !prev[topico.id],
+                        }))
+                      }
                     >
                       <span>Responder</span>
                       <IconeSetaResponder />
@@ -282,7 +467,12 @@ function Forum({ busca = "" }) {
                     <button
                       type="button"
                       className="botaoContadorPill"
-                      onClick={() => alternarRespostas(topico.id)}
+                      onClick={() =>
+                        setRespostasAbertas((prev) => ({
+                          ...prev,
+                          [topico.id]: !prev[topico.id],
+                        }))
+                      }
                       title="Mostrar ou ocultar respostas"
                     >
                       <IconeBalaoContador />
@@ -291,7 +481,6 @@ function Forum({ busca = "" }) {
                   )}
                 </div>
 
-                {/* Formulário de Resposta (apenas usuários autenticados) */}
                 {podeResponder && mostrarInput && (
                   <form
                     className="formRespostaBalao"
@@ -309,6 +498,25 @@ function Forum({ busca = "" }) {
                       }
                       required
                     />
+
+                    <label
+                      className="botaoAnexoCompacto"
+                      title="Anexar imagem ou documento"
+                    >
+                      📎 {arquivosResposta[topico.id]?.name || "Anexo"}
+                      <input
+                        type="file"
+                        accept=".png,.jpg,.jpeg,.webp,.gif,.pdf,.doc,.docx"
+                        onChange={(e) =>
+                          setArquivosResposta((prev) => ({
+                            ...prev,
+                            [topico.id]: e.target.files?.[0] || null,
+                          }))
+                        }
+                        hidden
+                      />
+                    </label>
+
                     <button type="submit" className="botaoResponderPill">
                       <span>Enviar</span>
                       <IconeSetaResponder />
@@ -316,27 +524,68 @@ function Forum({ busca = "" }) {
                   </form>
                 )}
 
-                {/* Balões Azuis das Respostas */}
                 {mostrarRespostas && totalRespostas > 0 && (
                   <div className="listaRespostasBaloes">
                     {listaRespostas.map((resp) => (
-                      <div key={resp.id} className="balaoResposta">
-                        <div className="cabecalhoBalao">
-                          <span className="avatarBalao">
-                            <IconeUsuario />
-                          </span>
-                          <span className="autorBalao">
-                            {resp.autor_nome}
-                            {(resp.autor_perfil === "coordenador" ||
-                              resp.autor_perfil === "admin" ||
-                              resp.autor_perfil === "docente") && (
-                              <span className="badgeCoordBalao">
-                                Coordenação / Docente
+                      <div
+                        key={resp.id}
+                        className={`balaoResposta ${
+                          resp.eh_solucao ? "balaoSolucao" : ""
+                        }`}
+                      >
+                        <div className="cabecalhoBalaoEspacado">
+                          <div className="cabecalhoBalao">
+                            <span className="avatarBalao">
+                              <IconeUsuario />
+                            </span>
+                            <span className="autorBalao">
+                              {resp.autor_nome}
+                              {["coordenador", "admin", "docente"].includes(
+                                resp.autor_perfil
+                              ) && (
+                                <span className="badgeCoordBalao">
+                                  Coordenação / Docente
+                                </span>
+                              )}
+                            </span>
+                          </div>
+
+                          <div className="tagsTopicoBalao">
+                            {resp.eh_solucao && (
+                              <span className="tagResolvidoBalao">
+                                ✓ Solução
                               </span>
                             )}
-                          </span>
+                            {podeGerenciarSolucao(topico) && (
+                              <button
+                                type="button"
+                                className="botaoMarcarSolucao"
+                                onClick={() => handleMarcarSolucao(resp.id)}
+                              >
+                                {resp.eh_solucao
+                                  ? "Desmarcar solução"
+                                  : "Marcar como solução"}
+                              </button>
+                            )}
+                            {ehAdmin && (
+                              <button
+                                type="button"
+                                className="botaoExcluirModeracao"
+                                onClick={() => handleExcluirResposta(resp.id)}
+                                title="Excluir resposta"
+                              >
+                                Excluir
+                              </button>
+                            )}
+                          </div>
                         </div>
+
                         <p className="textoBalao">{resp.conteudo}</p>
+
+                        <ExibicaoAnexo
+                          url={resp.anexo_url}
+                          nome={resp.anexo_nome}
+                        />
                       </div>
                     ))}
                   </div>

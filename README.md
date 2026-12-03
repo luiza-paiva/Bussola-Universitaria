@@ -2,6 +2,10 @@
 
 Sistema web que reúne notícias da universidade, discentes, grupos de pesquisa, grade curricular e dúvidas frequentes com respostas. O coordenador cadastra as notícias.
 
+## Relatório
+
+O que arquivo está presente na pasta docs
+
 ## Arquitetura
 
 **Estilo adotado:** cliente-servidor (comunicação) combinado com monólito modular em camadas (organização interna).

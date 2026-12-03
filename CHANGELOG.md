@@ -1,6 +1,10 @@
 # Changelog
 
 ### Adicionado
+- Categorização de tópicos no Fórum (`categoria`) com filtros por tema e status (`aberto`/`resolvido`) em `backend/main.py`, `backend/models.py` e `frontend/src/pages/Forum.jsx`.
+- Marcação de resposta como solução oficial no Fórum (`PUT /forum/respostas/{id}/solucao`), atualizando o indicador `eh_solucao` e o estado `resolvido` do tópico.
+- Suporte a envio e visualização de anexos (imagens e documentos) em tópicos e respostas do Fórum via endpoint `POST /forum/upload` (`/uploads`) e função `apiUpload` em `frontend/src/services/api.js`.
+- Moderação auditada no Fórum (`DELETE /forum/topicos/{id}` e `DELETE /forum/respostas/{id}`) com registro de histórico na tabela `logs_moderacao` (`LogModeracao` em `backend/models.py`) e função `apiDelete` em `frontend/src/services/api.js`.
 - Página de Perfil do Usuário (`frontend/src/pages/Perfil.jsx`) com visualização de dados institucionais, edição de nome, biografia e link do Currículo Lattes (`PUT /usuarios/{id}`), além do histórico de dúvidas publicadas no fórum.
 - Função `apiPut` na camada de serviço HTTP (`frontend/src/services/api.js`) para atualização de registros via requisições `PUT`.
 - Documentação técnica final do projeto em LaTeX contemplando identificação, descrição da solução, requisitos, arquitetura, diagrama, tecnologias, banco de dados, funcionalidades, decisões técnicas, casos de teste, atributos de qualidade, limitações e melhorias futuras.
@@ -30,6 +34,7 @@
 - Conteúdo inicial de notícias acadêmicas (PIBIC, TCC, monitoria e Semana Acadêmica) e suporte a ícone de anexo.
 
 ### Alterado
+- Interface e estilos do **Fórum** (`frontend/src/pages/Forum.jsx` e `frontend/src/styles/Forum.css`) atualizados para seleção de categoria, anexo de arquivos, destaque visual de solução oficial e controles de moderação.
 - Layout do **Fórum** (`frontend/src/pages/Forum.jsx` e `frontend/src/styles/Forum.css`) reformulado para balões de conversa (perguntas em balões brancos e respostas recuadas em azul-claro) com contador interativo de respostas.
 - Regra de permissões no Fórum (`backend/main.py` e `frontend/src/pages/Forum.jsx`): usuários no modo anônimo podem publicar perguntas, mas apenas usuários autenticados podem enviar respostas.
 - Layout da página **Dúvidas** (`frontend/src/pages/Faq.jsx` e `frontend/src/styles/Faq.css`) atualizado para barras brancas retráteis (accordion) com animação suave de abertura e fechamento.
@@ -47,6 +52,7 @@
 - Estrutura e estilos do carrossel separados do JSX, controlando o slide ativo pelo CSS.
 
 ### Corrigido
+- Compatibilidade retroativa do esquema relacional em `backend/models.py` e `backend/main.py` (`area_codigo` em `grupos_pesquisa` e `conteudo_completo` em `noticias`) com migrações automáticas seguras para preservar a exibição das Notícias, Grupos de Pesquisa e carga do `seed.py`.
 - Erro de sintaxe na declaração de `API_URL` em `frontend/src/services/api.js` e ajuste do schema das rotas `/grupos` em `backend/main.py`.
 - Contraste de cor do texto e ícones nos botões escuros (`Responder` e `Enviar`) e no contador de respostas do Fórum em `frontend/src/styles/Forum.css`.
 - Compatibilidade de validação de senhas em `backend/main.py` para aceitar credenciais iniciais sem o prefixo literal `hash_` armazenado no seed.
