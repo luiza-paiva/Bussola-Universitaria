@@ -8,6 +8,7 @@ import Forum from "./pages/Forum";
 import Faq from "./pages/Faq";
 import Login from "./pages/Login";
 import Admin from "./pages/Admin";
+import Perfil from "./pages/Perfil";
 
 function App() {
   const [busca, setBusca] = useState("");
@@ -37,7 +38,9 @@ function App() {
 
           {usuario ? (
             <div className="usuario">
-              <span>{usuario.nome}</span>
+              <Link to="/perfil" title="Acessar meu perfil">
+                {usuario.nome}
+              </Link>
               <button type="button" className="sair" onClick={sair}>
                 Sair
               </button>
@@ -56,6 +59,7 @@ function App() {
           <Route path="/forum" element={<Forum busca={busca} />} />
           <Route path="/faq" element={<Faq busca={busca} />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/perfil" element={<Perfil />} />
           <Route
             path="/admin"
             element={
@@ -65,8 +69,44 @@ function App() {
         </Routes>
       </main>
 
-      <footer>
-        <p>UFPI - Campus Senador Helvídio Nunes de Barros</p>
+      <footer className="footerInstitucional">
+        <div className="footerConteudo">
+          <div className="footerColuna">
+            <h4>Bússola Universitária</h4>
+            <p>
+              Portal acadêmico de apoio aos discentes e docentes do curso de
+              Bacharelado em Sistemas de Informação.
+            </p>
+            <p className="footerSubtexto">
+              UFPI - Campus Senador Helvídio Nunes de Barros (CSHNB)
+            </p>
+          </div>
+
+          <div className="footerColuna">
+            <h4>Navegação Rápida</h4>
+            <ul className="footerLinks">
+              <li><Link to="/">Notícias e Editais</Link></li>
+              <li><Link to="/docentes">Corpo Docente</Link></li>
+              <li><Link to="/grupos">Grupos de Pesquisa</Link></li>
+              <li><Link to="/forum">Fórum Acadêmico</Link></li>
+              <li><Link to="/faq">Dúvidas Comuns (FAQ)</Link></li>
+            </ul>
+          </div>
+
+          <div className="footerColuna">
+            <h4>Coordenação e Contato</h4>
+            <p>Coordenação de Sistemas de Informação</p>
+            <p>E-mail: coordenacao@ufpi.edu.br</p>
+            <p>Atendimento: Segunda a Sexta, 08h às 12h e 14h às 18h</p>
+            <p>Rua Cícero Duarte, nº 905 - Junco, Picos - PI</p>
+          </div>
+        </div>
+
+        <div className="footerBase">
+          <p>
+            © 2026 Bússola Universitária • Universidade Federal do Piauí (UFPI - CSHNB)
+          </p>
+        </div>
       </footer>
     </>
   );

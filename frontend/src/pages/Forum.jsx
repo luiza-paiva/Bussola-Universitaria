@@ -1,46 +1,100 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { apiGet, apiPost } from "../services/api";
+import { Link } from "react-router-dom";
 import { useAuth } from "../auth/contexto";
+import { apiGet, apiPost } from "../services/api";
 import "../styles/Forum.css";
 
-function isPerfilAdmin(perfil) {
-  return perfil === "admin" || perfil === "coordenador";
+function IconeUsuario() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" />
+    </svg>
+  );
+}
+
+function IconeSetaResponder() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <polyline points="9 14 4 9 9 4" />
+      <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
+    </svg>
+  );
+}
+
+function IconeBalaoContador() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+    </svg>
+  );
 }
 
 function Forum({ busca = "" }) {
   const { usuario, entrarAnonimo } = useAuth();
-  const navigate = useNavigate();
 
   const [topicos, setTopicos] = useState([]);
-  const [carregando, setCarregando] = useState(true);
-  const [erro, setErro] = useState("");
-
   const [titulo, setTitulo] = useState("");
   const [descricao, setDescricao] = useState("");
-  const [postarAnonimo, setPostarAnonimo] = useState(false);
-  const [enviando, setEnviando] = useState(false);
+  const [anonimo, setAnonimo] = useState(false);
+
+  const [respostasAbertas, setRespostasAbertas] = useState({});
+  const [caixaRespostaAberta, setCaixaRespostaAberta] = useState({});
   const [respostasTexto, setRespostasTexto] = useState({});
 
-  const podeInteragir = Boolean(usuario);
-  const modoAnonimoAtivo = Boolean(usuario?.anonimo) || postarAnonimo;
+  const [carregando, setCarregando] = useState(true);
+  const [enviando, setEnviando] = useState(false);
+  const [erro, setErro] = useState("");
 
-  async function carregarDados() {
+  async function carregarTopicos() {
     try {
       setCarregando(true);
       setErro("");
-      const dadosTopicos = await apiGet("/forum/topicos");
-      setTopicos(Array.isArray(dadosTopicos) ? dadosTopicos : []);
+      const dados = await apiGet("/forum/topicos");
+      const lista = Array.isArray(dados) ? dados : [];
+      setTopicos(lista);
+
+      setRespostasAbertas((prev) => {
+        if (Object.keys(prev).length > 0) return prev;
+        const inicial = {};
+        lista.forEach((t) => {
+          if (t.respostas && t.respostas.length > 0) {
+            inicial[t.id] = true;
+          }
+        });
+        return inicial;
+      });
     } catch (err) {
-      setErro(err.message || "Erro ao carregar o fórum.");
+      setErro(err.message || "Não foi possível carregar o fórum.");
     } finally {
       setCarregando(false);
     }
   }
 
   useEffect(() => {
-    carregarDados();
+    carregarTopicos();
   }, []);
+
+  const podeResponder = Boolean(usuario && !usuario.anonimo);
 
   async function handleCriarTopico(e) {
     e.preventDefault();
@@ -49,20 +103,20 @@ function Forum({ busca = "" }) {
     try {
       setEnviando(true);
       setErro("");
+
       await apiPost("/forum/topicos", {
-        titulo,
-        descricao,
-        autor_id: usuario.id,
-        anonimo: modoAnonimoAtivo,
+        titulo: titulo.trim(),
+        descricao: descricao.trim(),
+        autor_id: usuario.anonimo ? null : usuario.id,
+        anonimo: Boolean(usuario.anonimo || anonimo),
       });
+
       setTitulo("");
       setDescricao("");
-      if (!usuario.anonimo) {
-        setPostarAnonimo(false);
-      }
-      await carregarDados();
+      setAnonimo(false);
+      await carregarTopicos();
     } catch (err) {
-      setErro(err.message || "Não foi possível publicar o tópico.");
+      setErro(err.message || "Erro ao publicar dúvida.");
     } finally {
       setEnviando(false);
     }
@@ -70,22 +124,39 @@ function Forum({ busca = "" }) {
 
   async function handleResponder(e, topicoId) {
     e.preventDefault();
-    if (!usuario) return;
+    if (!podeResponder) return;
 
-    const texto = (respostasTexto[topicoId] || "").trim();
-    if (!texto) return;
+    const conteudo = (respostasTexto[topicoId] || "").trim();
+    if (!conteudo) return;
 
     try {
       setErro("");
       await apiPost(`/forum/topicos/${topicoId}/respostas`, {
-        conteudo: texto,
+        conteudo,
         autor_id: usuario.id,
       });
+
       setRespostasTexto((prev) => ({ ...prev, [topicoId]: "" }));
-      await carregarDados();
+      setCaixaRespostaAberta((prev) => ({ ...prev, [topicoId]: false }));
+      setRespostasAbertas((prev) => ({ ...prev, [topicoId]: true }));
+      await carregarTopicos();
     } catch (err) {
-      setErro(err.message || "Não foi possível enviar a resposta.");
+      setErro(err.message || "Erro ao enviar resposta.");
     }
+  }
+
+  function alternarRespostas(topicoId) {
+    setRespostasAbertas((prev) => ({
+      ...prev,
+      [topicoId]: !prev[topicoId],
+    }));
+  }
+
+  function abrirCaixaResposta(topicoId) {
+    setCaixaRespostaAberta((prev) => ({
+      ...prev,
+      [topicoId]: !prev[topicoId],
+    }));
   }
 
   const termo = busca.trim().toLowerCase();
@@ -93,189 +164,188 @@ function Forum({ busca = "" }) {
     ? topicos.filter((t) => {
         const noTitulo = (t.titulo || "").toLowerCase().includes(termo);
         const naDesc = (t.descricao || "").toLowerCase().includes(termo);
-        const noAutor = (t.autor_exibicao || "").toLowerCase().includes(termo);
-        const nasRespostas = (t.respostas || []).some((r) =>
+        const nasResp = (t.respostas || []).some((r) =>
           (r.conteudo || "").toLowerCase().includes(termo)
         );
-        return noTitulo || naDesc || noAutor || nasRespostas;
+        return noTitulo || naDesc || nasResp;
       })
     : topicos;
 
   return (
-    <section className="paginaForum">
-      <h2>Fórum de Dúvidas</h2>
+    <section className="forumContainer">
+      <h2>Fórum</h2>
 
-      {erro && (
-        <p className="msgErro" role="alert">
-          {erro}
-        </p>
-      )}
+      {erro && <p role="alert">{erro}</p>}
 
-      {!podeInteragir ? (
-        <div className="avisoAcessoForum">
+      {!usuario ? (
+        <div className="avisoForum">
           <p>
-            Para publicar dúvidas ou responder aos tópicos, entre com sua conta
-            institucional ou ative o modo anônimo.
+            Para publicar uma pergunta,{" "}
+            <Link to="/login" style={{ color: "#003785", fontWeight: 700 }}>
+              faça login
+            </Link>{" "}
+            ou entre no modo visitante anônimo (somente perguntas).
           </p>
-          <div className="acoesAcessoForum">
-            <button
-              type="button"
-              className="botaoForum"
-              onClick={() => navigate("/login")}
-            >
-              Fazer login
-            </button>
-            <button
-              type="button"
-              className="botaoSecundarioForum"
-              onClick={() => entrarAnonimo()}
-            >
-              Participar como anônimo
-            </button>
-          </div>
+          <button
+            type="button"
+            className="botaoPrincipalForum"
+            onClick={entrarAnonimo}
+          >
+            Entrar como Anônimo
+          </button>
         </div>
       ) : (
-        <div className="cardForum">
-          <h3>Publicar nova dúvida</h3>
-          <form className="formForum" onSubmit={handleCriarTopico}>
-            <div className="campoForum">
-              <label htmlFor="tituloTopico">Título</label>
+        <form className="formTopico" onSubmit={handleCriarTopico}>
+          <h3>Nova Pergunta</h3>
+
+          <input
+            type="text"
+            placeholder="Título resumido da dúvida"
+            value={titulo}
+            onChange={(e) => setTitulo(e.target.value)}
+            required
+          />
+
+          <textarea
+            placeholder="Escreva sua pergunta aqui..."
+            value={descricao}
+            onChange={(e) => setDescricao(e.target.value)}
+            required
+          />
+
+          {!usuario.anonimo && (
+            <label className="checkAnonimo">
               <input
-                id="tituloTopico"
-                type="text"
-                placeholder="Ex.: Como solicitar aproveitamento de disciplina?"
-                value={titulo}
-                onChange={(e) => setTitulo(e.target.value)}
-                required
+                type="checkbox"
+                checked={anonimo}
+                onChange={(e) => setAnonimo(e.target.checked)}
               />
-            </div>
+              Publicar como Anônimo
+            </label>
+          )}
 
-            <div className="campoForum">
-              <label htmlFor="descricaoTopico">Descrição</label>
-              <textarea
-                id="descricaoTopico"
-                placeholder="Detalhe sua dúvida..."
-                value={descricao}
-                onChange={(e) => setDescricao(e.target.value)}
-                required
-              />
-            </div>
+          <button
+            type="submit"
+            className="botaoPrincipalForum"
+            disabled={enviando}
+          >
+            {enviando ? "Publicando..." : "Publicar Pergunta"}
+          </button>
+        </form>
+      )}
 
-            {!usuario.anonimo ? (
-              <label className="checkboxAnonimo">
-                <input
-                  type="checkbox"
-                  checked={postarAnonimo}
-                  onChange={(e) => setPostarAnonimo(e.target.checked)}
-                />
-                Publicar este tópico de forma anônima (seu nome ficará oculto)
-              </label>
-            ) : (
-              <p className="autorTopico">
-                <span className="badgeAnonimo">Modo Anônimo Ativo</span>
-                Suas dúvidas serão publicadas sem exibir seu nome.
-              </p>
-            )}
+      {carregando ? (
+        <p>Carregando tópicos...</p>
+      ) : (
+        <div className="listaTopicosBaloes">
+          {topicosFiltrados.map((topico) => {
+            const listaRespostas = topico.respostas || [];
+            const totalRespostas = listaRespostas.length;
+            const mostrarRespostas = Boolean(respostasAbertas[topico.id]);
+            const mostrarInput = Boolean(caixaRespostaAberta[topico.id]);
 
-            <button type="submit" className="botaoForum" disabled={enviando}>
-              {enviando ? "Publicando..." : "Publicar tópico"}
-            </button>
-          </form>
+            return (
+              <div key={topico.id} className="grupoTopico">
+                {/* Balão Branco da Pergunta */}
+                <article className="balaoPergunta">
+                  <div className="cabecalhoBalao">
+                    <span className="avatarBalao">
+                      <IconeUsuario />
+                    </span>
+                    <span className="autorBalao">
+                      {topico.anonimo
+                        ? "Anônimo"
+                        : topico.autor_exibicao || "Usuário"}
+                    </span>
+                  </div>
+
+                  {topico.titulo && (
+                    <p className="tituloBalao">{topico.titulo}</p>
+                  )}
+                  <p className="textoBalao">{topico.descricao}</p>
+                </article>
+
+                {/* Botões Responder e Contador de Respostas */}
+                <div className="acoesBalao">
+                  {podeResponder && (
+                    <button
+                      type="button"
+                      className="botaoResponderPill"
+                      onClick={() => abrirCaixaResposta(topico.id)}
+                    >
+                      <span>Responder</span>
+                      <IconeSetaResponder />
+                    </button>
+                  )}
+
+                  {totalRespostas > 0 && (
+                    <button
+                      type="button"
+                      className="botaoContadorPill"
+                      onClick={() => alternarRespostas(topico.id)}
+                      title="Mostrar ou ocultar respostas"
+                    >
+                      <IconeBalaoContador />
+                      <span>{totalRespostas}</span>
+                    </button>
+                  )}
+                </div>
+
+                {/* Formulário de Resposta (apenas usuários autenticados) */}
+                {podeResponder && mostrarInput && (
+                  <form
+                    className="formRespostaBalao"
+                    onSubmit={(e) => handleResponder(e, topico.id)}
+                  >
+                    <input
+                      type="text"
+                      placeholder="Escreva sua resposta..."
+                      value={respostasTexto[topico.id] || ""}
+                      onChange={(e) =>
+                        setRespostasTexto((prev) => ({
+                          ...prev,
+                          [topico.id]: e.target.value,
+                        }))
+                      }
+                      required
+                    />
+                    <button type="submit" className="botaoResponderPill">
+                      <span>Enviar</span>
+                      <IconeSetaResponder />
+                    </button>
+                  </form>
+                )}
+
+                {/* Balões Azuis das Respostas */}
+                {mostrarRespostas && totalRespostas > 0 && (
+                  <div className="listaRespostasBaloes">
+                    {listaRespostas.map((resp) => (
+                      <div key={resp.id} className="balaoResposta">
+                        <div className="cabecalhoBalao">
+                          <span className="avatarBalao">
+                            <IconeUsuario />
+                          </span>
+                          <span className="autorBalao">
+                            {resp.autor_nome}
+                            {(resp.autor_perfil === "coordenador" ||
+                              resp.autor_perfil === "admin" ||
+                              resp.autor_perfil === "docente") && (
+                              <span className="badgeCoordBalao">
+                                Coordenação / Docente
+                              </span>
+                            )}
+                          </span>
+                        </div>
+                        <p className="textoBalao">{resp.conteudo}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
-
-      {carregando && <p>Carregando tópicos...</p>}
-
-      {!carregando && topicosFiltrados.length === 0 && (
-        <p>
-          {termo
-            ? `Nenhum tópico encontrado para "${busca}".`
-            : "Nenhum tópico publicado ainda. Seja o primeiro a perguntar!"}
-        </p>
-      )}
-
-      {topicosFiltrados.map((topico) => {
-        const topicoDeAdmin = isPerfilAdmin(topico.autor_perfil);
-
-        return (
-          <article key={topico.id} className="cardForum">
-            <div className="cabecalhoTopico">
-              <h3>{topico.titulo}</h3>
-              <p className="autorTopico">
-                <span>
-                  Publicado por <strong>{topico.autor_exibicao}</strong>
-                </span>
-                {topico.anonimo && (
-                  <span className="badgeAnonimo">Anônimo</span>
-                )}
-                {topicoDeAdmin && <span className="badgeAdmin">Admin</span>}
-              </p>
-            </div>
-
-            <p>{topico.descricao}</p>
-
-            <div className="listaRespostas">
-              <h4>
-                Respostas ({topico.respostas ? topico.respostas.length : 0})
-              </h4>
-
-              {topico.respostas && topico.respostas.length > 0 ? (
-                topico.respostas.map((resp) => {
-                  const respostaDeAdmin = isPerfilAdmin(resp.autor_perfil);
-
-                  return (
-                    <div
-                      key={resp.id}
-                      className={
-                        respostaDeAdmin
-                          ? "itemResposta itemRespostaAdmin"
-                          : "itemResposta"
-                      }
-                    >
-                      <div className="cabecalhoResposta">
-                        <strong>{resp.autor_nome}</strong>
-                        {respostaDeAdmin && (
-                          <span className="badgeAdmin">Admin</span>
-                        )}
-                      </div>
-                      <p className="textoResposta">{resp.conteudo}</p>
-                    </div>
-                  );
-                })
-              ) : (
-                <p>Nenhuma resposta ainda.</p>
-              )}
-
-              {podeInteragir ? (
-                <form
-                  className="formResposta"
-                  onSubmit={(e) => handleResponder(e, topico.id)}
-                >
-                  <input
-                    type="text"
-                    placeholder="Escreva uma resposta..."
-                    value={respostasTexto[topico.id] || ""}
-                    onChange={(e) =>
-                      setRespostasTexto((prev) => ({
-                        ...prev,
-                        [topico.id]: e.target.value,
-                      }))
-                    }
-                  />
-                  <button type="submit" className="botaoForum">
-                    Responder
-                  </button>
-                </form>
-              ) : (
-                <p className="textoBloqueioResposta">
-                  Entre na sua conta ou ative o modo anônimo acima para
-                  responder a este tópico.
-                </p>
-              )}
-            </div>
-          </article>
-        );
-      })}
     </section>
   );
 }

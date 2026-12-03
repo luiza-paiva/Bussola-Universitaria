@@ -1,6 +1,9 @@
 # Changelog
 
 ### Adicionado
+- Página de Perfil do Usuário (`frontend/src/pages/Perfil.jsx`) com visualização de dados institucionais, edição de nome, biografia e link do Currículo Lattes (`PUT /usuarios/{id}`), além do histórico de dúvidas publicadas no fórum.
+- Função `apiPut` na camada de serviço HTTP (`frontend/src/services/api.js`) para atualização de registros via requisições `PUT`.
+- Documentação técnica final do projeto em LaTeX contemplando identificação, descrição da solução, requisitos, arquitetura, diagrama, tecnologias, banco de dados, funcionalidades, decisões técnicas, casos de teste, atributos de qualidade, limitações e melhorias futuras.
 - Filtro global de busca em tempo real (`busca`) repassado de `frontend/src/App.jsx` para todas as páginas de consulta (`Noticias.jsx`, `Docentes.jsx`, `Grupos.jsx`, `Forum.jsx` e `Faq.jsx`).
 - Exibição do e-mail institucional (`docente.email`) e link para o currículo Lattes nos cards da página **Docentes** (`frontend/src/pages/Docentes.jsx`).
 - Carga inicial expandida em `backend/seed.py` com operação `upsert` segura para docentes fictícios (Fulano, Ciclana, Beltrano e Deltrana), biografias detalhadas, 5 grupos de pesquisa cobrindo todas as áreas do filtro (com quantidade de membros), 4 notícias com descrições completas e 4 tópicos respondidos no fórum/FAQ.
@@ -27,6 +30,10 @@
 - Conteúdo inicial de notícias acadêmicas (PIBIC, TCC, monitoria e Semana Acadêmica) e suporte a ícone de anexo.
 
 ### Alterado
+- Layout do **Fórum** (`frontend/src/pages/Forum.jsx` e `frontend/src/styles/Forum.css`) reformulado para balões de conversa (perguntas em balões brancos e respostas recuadas em azul-claro) com contador interativo de respostas.
+- Regra de permissões no Fórum (`backend/main.py` e `frontend/src/pages/Forum.jsx`): usuários no modo anônimo podem publicar perguntas, mas apenas usuários autenticados podem enviar respostas.
+- Layout da página **Dúvidas** (`frontend/src/pages/Faq.jsx` e `frontend/src/styles/Faq.css`) atualizado para barras brancas retráteis (accordion) com animação suave de abertura e fechamento.
+- Rodapé institucional (`frontend/src/App.jsx` e CSS global) expandido com três colunas contendo descrição do portal, links de navegação rápida, contatos da coordenação e endereço do Campus Senador Helvídio Nunes de Barros (UFPI).
 - Atualização dos registros iniciais em `backend/seed.py` para enriquecer as descrições das notícias, informar a quantidade de membros em cada laboratório e vincular os docentes coordenadores.
 - Tela de login (`frontend/src/pages/Login.jsx`) integrada à API real (`POST /login`) e ao fluxo de acesso anônimo.
 - Padronização dos e-mails institucionais no `backend/seed.py` e no banco de dados para o domínio `@ufpi.edu.br`.
@@ -40,6 +47,8 @@
 - Estrutura e estilos do carrossel separados do JSX, controlando o slide ativo pelo CSS.
 
 ### Corrigido
+- Erro de sintaxe na declaração de `API_URL` em `frontend/src/services/api.js` e ajuste do schema das rotas `/grupos` em `backend/main.py`.
+- Contraste de cor do texto e ícones nos botões escuros (`Responder` e `Enviar`) e no contador de respostas do Fórum em `frontend/src/styles/Forum.css`.
 - Compatibilidade de validação de senhas em `backend/main.py` para aceitar credenciais iniciais sem o prefixo literal `hash_` armazenado no seed.
 - Importação case-sensitive de `Docentes.css` em `frontend/src/pages/Docentes.jsx` para compatibilidade entre Windows e Linux.
 - Mapeamento dos campos retornados pela API em `snake_case` (`tem_anexo`, `anexo_url`, `lattes_url`, `area_label`, `status_vagas`, `contato_email`) nos componentes do front-end.
