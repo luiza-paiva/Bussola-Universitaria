@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { apiGet } from "../services/api";
 import "../styles/Grupos.css";
 
-function Grupos() {
+function Grupos({ busca = "" }) {
   const [areaSelecionada, setAreaSelecionada] = useState("todas");
   const [grupos, setGrupos] = useState([]);
   const [usuariosMap, setUsuariosMap] = useState({});
@@ -53,6 +53,22 @@ function Grupos() {
     };
   }, [areaSelecionada]);
 
+  const termo = busca.trim().toLowerCase();
+  const gruposFiltrados = termo
+    ? grupos.filter((g) => {
+        const nomeCoord =
+          g.coordenador || usuariosMap[g.coordenador_id] || "";
+        return (
+          (g.nome || "").toLowerCase().includes(termo) ||
+          (g.sigla || "").toLowerCase().includes(termo) ||
+          (g.area_label || "").toLowerCase().includes(termo) ||
+          (g.descricao || "").toLowerCase().includes(termo) ||
+          (g.status_vagas || "").toLowerCase().includes(termo) ||
+          nomeCoord.toLowerCase().includes(termo)
+        );
+      })
+    : grupos;
+
   return (
     <section className="paginaGrupos">
       <h2>Grupos</h2>
@@ -77,12 +93,16 @@ function Grupos() {
       {carregando && <p>Carregando grupos...</p>}
       {erro && <p role="alert">{erro}</p>}
 
-      {!carregando && !erro && grupos.length === 0 && (
-        <p>Nenhum grupo encontrado para esta área.</p>
+      {!carregando && !erro && gruposFiltrados.length === 0 && (
+        <p>
+          {termo
+            ? `Nenhum grupo encontrado para "${busca}".`
+            : "Nenhum grupo encontrado para esta área."}
+        </p>
       )}
 
       <div className="grupos">
-        {grupos.map((grupo) => {
+        {gruposFiltrados.map((grupo) => {
           const nomeCoordenador =
             grupo.coordenador ||
             usuariosMap[grupo.coordenador_id] ||

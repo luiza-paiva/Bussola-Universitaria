@@ -10,7 +10,7 @@ const imagensCarrossel = [
   "https://placehold.co/1200x340/2196F3/ffffff?text=Banner+3+-+Semana+Academica",
 ];
 
-function Noticias() {
+function Noticias({ busca = "" }) {
   const [slideAtual, setSlideAtual] = useState(0);
   const [noticias, setNoticias] = useState([]);
   const [carregando, setCarregando] = useState(true);
@@ -52,6 +52,18 @@ function Noticias() {
     setSlideAtual((prev) => (prev === imagensCarrossel.length - 1 ? 0 : prev + 1));
   }
 
+  const termo = busca.trim().toLowerCase();
+  const noticiasFiltradas = termo
+    ? noticias.filter((n) => {
+        const noTitulo = (n.titulo || "").toLowerCase().includes(termo);
+        const noResumo = (n.resumo || "").toLowerCase().includes(termo);
+        const noConteudo = (n.conteudo_completo || "")
+          .toLowerCase()
+          .includes(termo);
+        return noTitulo || noResumo || noConteudo;
+      })
+    : noticias;
+
   return (
     <section className="paginaNoticias">
       <h1>Bem-vindo ao Bússola Universitária</h1>
@@ -81,12 +93,16 @@ function Noticias() {
       {carregando && <p>Carregando notícias...</p>}
       {erro && <p role="alert">{erro}</p>}
 
-      {!carregando && !erro && noticias.length === 0 && (
-        <p>Nenhuma notícia publicada no momento.</p>
+      {!carregando && !erro && noticiasFiltradas.length === 0 && (
+        <p>
+          {termo
+            ? `Nenhuma notícia encontrada para "${busca}".`
+            : "Nenhuma notícia publicada no momento."}
+        </p>
       )}
 
       <div className="noticias">
-        {noticias.map((noticia) => (
+        {noticiasFiltradas.map((noticia) => (
           <div key={noticia.id} className="cardNoticia">
             <h3>{noticia.titulo}</h3>
             <p>{noticia.resumo}</p>

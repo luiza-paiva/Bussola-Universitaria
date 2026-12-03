@@ -23,7 +23,7 @@ const faqPadrao = [
   },
 ];
 
-function Faq() {
+function Faq({ busca = "" }) {
   const [respondidos, setRespondidos] = useState([]);
   const [carregando, setCarregando] = useState(true);
 
@@ -53,21 +53,48 @@ function Faq() {
     };
   }, []);
 
+  const termo = busca.trim().toLowerCase();
+
+  const faqFiltrado = termo
+    ? faqPadrao.filter(
+        (item) =>
+          item.titulo.toLowerCase().includes(termo) ||
+          item.descricao.toLowerCase().includes(termo)
+      )
+    : faqPadrao;
+
+  const respondidosFiltrados = termo
+    ? respondidos.filter((t) => {
+        const noTitulo = (t.titulo || "").toLowerCase().includes(termo);
+        const naDesc = (t.descricao || "").toLowerCase().includes(termo);
+        const nasRespostas = (t.respostas || []).some((r) =>
+          (r.conteudo || "").toLowerCase().includes(termo)
+        );
+        return noTitulo || naDesc || nasRespostas;
+      })
+    : respondidos;
+
   return (
     <section className="paginaForum">
       <h2>Dúvidas Frequentes (FAQ)</h2>
 
-      {faqPadrao.map((item) => (
+      {termo &&
+        faqFiltrado.length === 0 &&
+        respondidosFiltrados.length === 0 && (
+          <p>Nenhuma dúvida encontrada para "{busca}".</p>
+        )}
+
+      {faqFiltrado.map((item) => (
         <article key={item.id} className="cardForum">
           <h3>{item.titulo}</h3>
           <p>{item.descricao}</p>
         </article>
       ))}
 
-      {!carregando && respondidos.length > 0 && (
+      {!carregando && respondidosFiltrados.length > 0 && (
         <>
           <h3>Dúvidas da Comunidade já Respondidas</h3>
-          {respondidos.map((topico) => (
+          {respondidosFiltrados.map((topico) => (
             <article key={topico.id} className="cardForum">
               <h3>{topico.titulo}</h3>
               <p>{topico.descricao}</p>

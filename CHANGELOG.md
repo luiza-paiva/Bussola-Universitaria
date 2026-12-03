@@ -1,6 +1,9 @@
 # Changelog
 
 ### Adicionado
+- Filtro global de busca em tempo real (`busca`) repassado de `frontend/src/App.jsx` para todas as páginas de consulta (`Noticias.jsx`, `Docentes.jsx`, `Grupos.jsx`, `Forum.jsx` e `Faq.jsx`).
+- Exibição do e-mail institucional (`docente.email`) e link para o currículo Lattes nos cards da página **Docentes** (`frontend/src/pages/Docentes.jsx`).
+- Carga inicial expandida em `backend/seed.py` com operação `upsert` segura para docentes fictícios (Fulano, Ciclana, Beltrano e Deltrana), biografias detalhadas, 5 grupos de pesquisa cobrindo todas as áreas do filtro (com quantidade de membros), 4 notícias com descrições completas e 4 tópicos respondidos no fórum/FAQ.
 - Endpoint `POST /login` e `POST /usuarios` em `backend/main.py` com verificação e hash SHA-256 de senhas.
 - Suporte a postagem anônima (`anonimo`) na tabela `topicos_forum` com migração automática segura na inicialização da API.
 - Gerenciamento real de sessão no front-end (`frontend/src/auth/contexto.js` e `frontend/src/auth/AuthProvider.jsx`) com persistência em `localStorage` e modo visitante anônimo.
@@ -17,13 +20,14 @@
 - Esqueleto do front-end com React (Vite).
 - Páginas iniciais: Notícias, Discentes, Grupos de Pesquisa, Grade e Dúvidas.
 - Menu de navegação com rotas (React Router).
-- Barra de pesquisa no cabeçalho (apenas interface).
+- Barra de pesquisa no cabeçalho.
 - Estilos globais, cabeçalho e rodapé.
 - Página de login.
 - Carrossel de destaques na página de Notícias com navegação por botões e transição via classes CSS.
 - Conteúdo inicial de notícias acadêmicas (PIBIC, TCC, monitoria e Semana Acadêmica) e suporte a ícone de anexo.
 
 ### Alterado
+- Atualização dos registros iniciais em `backend/seed.py` para enriquecer as descrições das notícias, informar a quantidade de membros em cada laboratório e vincular os docentes coordenadores.
 - Tela de login (`frontend/src/pages/Login.jsx`) integrada à API real (`POST /login`) e ao fluxo de acesso anônimo.
 - Padronização dos e-mails institucionais no `backend/seed.py` e no banco de dados para o domínio `@ufpi.edu.br`.
 - Integração das páginas **Notícias** (`Noticias.jsx`), **Docentes** (`Docentes.jsx`) e **Grupos de Pesquisa** (`Grupos.jsx`) com os endpoints da API REST (`GET /noticias`, `GET /usuarios`, `GET /grupos`), substituindo os arquivos `.json` estáticos e mantendo o layout original.

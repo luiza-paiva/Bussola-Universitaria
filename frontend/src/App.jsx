@@ -50,11 +50,11 @@ function App() {
 
       <main>
         <Routes>
-          <Route path="/" element={<Noticias />} />
-          <Route path="/docentes" element={<Docentes />} />
-          <Route path="/grupos" element={<Grupos />} />
-          <Route path="/forum" element={<Forum />} />
-          <Route path="/faq" element={<Faq />} />
+          <Route path="/" element={<Noticias busca={busca} />} />
+          <Route path="/docentes" element={<Docentes busca={busca} />} />
+          <Route path="/grupos" element={<Grupos busca={busca} />} />
+          <Route path="/forum" element={<Forum busca={busca} />} />
+          <Route path="/faq" element={<Faq busca={busca} />} />
           <Route path="/login" element={<Login />} />
           <Route
             path="/admin"

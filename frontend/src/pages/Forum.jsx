@@ -8,7 +8,7 @@ function isPerfilAdmin(perfil) {
   return perfil === "admin" || perfil === "coordenador";
 }
 
-function Forum() {
+function Forum({ busca = "" }) {
   const { usuario, entrarAnonimo } = useAuth();
   const navigate = useNavigate();
 
@@ -87,6 +87,19 @@ function Forum() {
       setErro(err.message || "Não foi possível enviar a resposta.");
     }
   }
+
+  const termo = busca.trim().toLowerCase();
+  const topicosFiltrados = termo
+    ? topicos.filter((t) => {
+        const noTitulo = (t.titulo || "").toLowerCase().includes(termo);
+        const naDesc = (t.descricao || "").toLowerCase().includes(termo);
+        const noAutor = (t.autor_exibicao || "").toLowerCase().includes(termo);
+        const nasRespostas = (t.respostas || []).some((r) =>
+          (r.conteudo || "").toLowerCase().includes(termo)
+        );
+        return noTitulo || naDesc || noAutor || nasRespostas;
+      })
+    : topicos;
 
   return (
     <section className="paginaForum">
@@ -173,11 +186,15 @@ function Forum() {
 
       {carregando && <p>Carregando tópicos...</p>}
 
-      {!carregando && topicos.length === 0 && (
-        <p>Nenhum tópico publicado ainda. Seja o primeiro a perguntar!</p>
+      {!carregando && topicosFiltrados.length === 0 && (
+        <p>
+          {termo
+            ? `Nenhum tópico encontrado para "${busca}".`
+            : "Nenhum tópico publicado ainda. Seja o primeiro a perguntar!"}
+        </p>
       )}
 
-      {topicos.map((topico) => {
+      {topicosFiltrados.map((topico) => {
         const topicoDeAdmin = isPerfilAdmin(topico.autor_perfil);
 
         return (
