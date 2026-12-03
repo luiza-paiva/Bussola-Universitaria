@@ -1,6 +1,11 @@
 # Changelog
 
 ### Adicionado
+- Endpoint `POST /login` e `POST /usuarios` em `backend/main.py` com verificação e hash SHA-256 de senhas.
+- Suporte a postagem anônima (`anonimo`) na tabela `topicos_forum` com migração automática segura na inicialização da API.
+- Gerenciamento real de sessão no front-end (`frontend/src/auth/contexto.js` e `frontend/src/auth/AuthProvider.jsx`) com persistência em `localStorage` e modo visitante anônimo.
+- Controle de acesso no Fórum (`frontend/src/pages/Forum.jsx`) exigindo autenticação ou ativação do modo anônimo para publicar tópicos e respostas.
+- Identificação visual de respostas e tópicos publicados por administradores/coordenadores (`badgeAdmin`) e postagens anônimas (`badgeAnonimo`) em `frontend/src/styles/Forum.css`.
 - Banco de dados relacional em **PostgreSQL 17** (`bussola_universitaria`) integrado ao back-end.
 - Camada de persistência com **SQLAlchemy** (`backend/database.py` e `backend/models.py`) definindo as tabelas `usuarios`, `grupos_pesquisa`, `noticias`, `topicos_forum` e `respostas_forum`.
 - Validação de entrada e saída com **Pydantic** (`backend/schemas.py`).
@@ -19,6 +24,8 @@
 - Conteúdo inicial de notícias acadêmicas (PIBIC, TCC, monitoria e Semana Acadêmica) e suporte a ícone de anexo.
 
 ### Alterado
+- Tela de login (`frontend/src/pages/Login.jsx`) integrada à API real (`POST /login`) e ao fluxo de acesso anônimo.
+- Padronização dos e-mails institucionais no `backend/seed.py` e no banco de dados para o domínio `@ufpi.edu.br`.
 - Integração das páginas **Notícias** (`Noticias.jsx`), **Docentes** (`Docentes.jsx`) e **Grupos de Pesquisa** (`Grupos.jsx`) com os endpoints da API REST (`GET /noticias`, `GET /usuarios`, `GET /grupos`), substituindo os arquivos `.json` estáticos e mantendo o layout original.
 - Implementação da página **Administrador** (`Admin.jsx`) integrada com `POST /noticias` para publicação de notícias com suporte a anexo e listagem de tópicos do fórum.
 - Implementação das páginas **Fórum** (`Forum.jsx`) e **FAQ** (`Faq.jsx`) integradas com `GET` e `POST` de tópicos e respostas, exibindo dúvidas institucionais e tópicos respondidos pela comunidade.
@@ -29,6 +36,7 @@
 - Estrutura e estilos do carrossel separados do JSX, controlando o slide ativo pelo CSS.
 
 ### Corrigido
+- Compatibilidade de validação de senhas em `backend/main.py` para aceitar credenciais iniciais sem o prefixo literal `hash_` armazenado no seed.
 - Importação case-sensitive de `Docentes.css` em `frontend/src/pages/Docentes.jsx` para compatibilidade entre Windows e Linux.
 - Mapeamento dos campos retornados pela API em `snake_case` (`tem_anexo`, `anexo_url`, `lattes_url`, `area_label`, `status_vagas`, `contato_email`) nos componentes do front-end.
 - Resolução de caminhos de importação (`sys.path`) no `backend/main.py` e `backend/models.py` para suportar recarregamento automático (`--reload`) no Windows sem `ModuleNotFoundError`.

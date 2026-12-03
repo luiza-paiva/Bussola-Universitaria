@@ -17,21 +17,21 @@ def run_seed():
         if db.query(models.Usuario).count() == 0:
             coord = models.Usuario(
                 nome="Prof. Coordenação",
-                email="coordenacao@universidade.edu.br",
+                email="coordenacao@ufpi.edu.br",
                 senha_hash="hash_admin123",
                 perfil="coordenador",
                 bio="Coordenação do curso de Sistemas de Informação.",
             )
             discente1 = models.Usuario(
                 nome="Luiza Paiva",
-                email="luiza.paiva@universidade.edu.br",
+                email="luiza.paiva@ufpi.edu.br",
                 senha_hash="hash_123456",
                 perfil="discente",
                 bio="Discente de Sistemas de Informação, interessada em Redes e Avaliação de Desempenho.",
             )
             discente2 = models.Usuario(
                 nome="Victor",
-                email="victor@universidade.edu.br",
+                email="victor@ufpi.edu.br",
                 senha_hash="hash_123456",
                 perfil="discente",
                 bio="Discente de Sistemas de Informação, foco em Engenharia de Software.",
@@ -54,7 +54,7 @@ def run_seed():
                     area_label="Sistemas Distribuídos",
                     status_vagas="Vagas abertas",
                     descricao="Pesquisa em avaliação de desempenho, redes de computadores e computação em nuvem.",
-                    contato_email="lsdr@universidade.edu.br",
+                    contato_email="lsdr@ufpi.edu.br",
                     coordenador_id=coord.id if coord else None,
                 ),
                 models.GrupoPesquisa(
@@ -64,7 +64,7 @@ def run_seed():
                     area_label="Engenharia de Software",
                     status_vagas="Seleção em breve",
                     descricao="Desenvolvimento de sistemas web, arquitetura de software e qualidade de código.",
-                    contato_email="nesa@universidade.edu.br",
+                    contato_email="nesa@ufpi.edu.br",
                     coordenador_id=coord.id if coord else None,
                 ),
             ]

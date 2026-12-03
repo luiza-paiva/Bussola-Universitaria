@@ -75,6 +75,7 @@ class TopicoForum(Base):
     id = Column(Integer, primary_key=True, index=True)
     titulo = Column(String(200), nullable=False)
     descricao = Column(Text, nullable=False)
+    anonimo = Column(Boolean, default=False, nullable=False)
     criado_em = Column(DateTime, default=datetime.utcnow, nullable=False)
     autor_id = Column(Integer, ForeignKey("usuarios.id", ondelete="CASCADE"), nullable=False)
 

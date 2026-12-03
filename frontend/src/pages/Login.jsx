@@ -9,16 +9,33 @@ function Login() {
   const [login, setLogin] = useState("");
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState("");
+  const [carregando, setCarregando] = useState(false);
 
-  function enviar(e) {
+  async function enviar(e) {
     e.preventDefault();
-    if (entrar(login, senha)) navigate("/");
-    else setErro("Preencha login e senha.");
+    try {
+      setCarregando(true);
+      setErro("");
+      await entrar(login, senha);
+      navigate("/");
+    } catch (err) {
+      setErro(err.message || "E-mail ou senha inválidos.");
+    } finally {
+      setCarregando(false);
+    }
   }
 
-  function visitante() {
-    entrarAnonimo();
-    navigate("/");
+  async function visitante() {
+    try {
+      setCarregando(true);
+      setErro("");
+      await entrarAnonimo();
+      navigate("/forum");
+    } catch (err) {
+      setErro(err.message || "Não foi possível entrar como anônimo.");
+    } finally {
+      setCarregando(false);
+    }
   }
 
   return (
@@ -27,20 +44,30 @@ function Login() {
         <h2>Entrar</h2>
         <form onSubmit={enviar}>
           <input
-            placeholder="Matrícula ou usuário"
+            type="email"
+            placeholder="E-mail institucional"
             value={login}
             onChange={(e) => setLogin(e.target.value)}
+            required
           />
           <input
             type="password"
             placeholder="Senha"
             value={senha}
             onChange={(e) => setSenha(e.target.value)}
+            required
           />
           {erro && <p className="erro">{erro}</p>}
-          <button type="submit">Entrar</button>
+          <button type="submit" disabled={carregando}>
+            {carregando ? "Entrando..." : "Entrar"}
+          </button>
         </form>
-        <button type="button" className="secundario" onClick={visitante}>
+        <button
+          type="button"
+          className="secundario"
+          onClick={visitante}
+          disabled={carregando}
+        >
           Entrar como anônimo
         </button>
       </div>

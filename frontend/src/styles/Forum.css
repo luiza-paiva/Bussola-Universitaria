@@ -21,6 +21,79 @@
   color: var(--cor-cabecalho);
 }
 
+.cabecalhoTopico {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.autorTopico {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: #475569;
+  margin: 0;
+}
+
+.badgeAdmin {
+  background: var(--cor-cabecalho);
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+}
+
+.badgeAnonimo {
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.avisoAcessoForum {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.avisoAcessoForum p {
+  margin: 0;
+  color: #1e3a8a;
+  font-weight: 500;
+}
+
+.acoesAcessoForum {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.botaoSecundarioForum {
+  background: white;
+  color: var(--cor-cabecalho);
+  border: 1px solid var(--cor-cabecalho);
+  border-radius: 8px;
+  padding: 10px 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.botaoSecundarioForum:hover {
+  background: #f1f5f9;
+}
+
 .formForum {
   display: flex;
   flex-direction: column;
@@ -60,6 +133,14 @@
   resize: vertical;
 }
 
+.checkboxAnonimo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
 .botaoForum {
   align-self: flex-start;
   background: var(--cor-cabecalho);
@@ -86,7 +167,7 @@
   padding-top: 12px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .listaRespostas h4 {
@@ -98,19 +179,35 @@
 .itemResposta {
   background: #f8fafc;
   border-left: 3px solid var(--color-3);
-  padding: 8px 12px;
+  padding: 10px 12px;
   border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.itemRespostaAdmin {
+  background: #eff6ff;
+  border-left: 4px solid var(--cor-cabecalho);
+}
+
+.cabecalhoResposta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: #475569;
+}
+
+.textoResposta {
   margin: 0;
 }
 
-.formResposta {
-  display: flex;
-  gap: 10px;
-  margin-top: 6px;
-}
-
-.formResposta input {
-  flex: 1;
+.textoBloqueioResposta {
+  margin: 4px 0 0 0;
+  font-size: 0.9rem;
+  color: #64748b;
+  font-style: italic;
 }
 
 .msgErro {
