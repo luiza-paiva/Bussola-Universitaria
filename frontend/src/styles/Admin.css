@@ -1,0 +1,116 @@
+.paginaAdmin {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.cardAdmin {
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cardAdmin h3 {
+  margin: 0;
+  color: var(--cor-cabecalho);
+}
+
+.formAdmin {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.campoAdmin {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.campoAdmin label {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.campoAdmin input[type="text"],
+.campoAdmin textarea {
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.95rem;
+  outline: none;
+}
+
+.campoAdmin input[type="text"]:focus,
+.campoAdmin textarea:focus {
+  border-color: var(--color-2);
+}
+
+.campoAdmin textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.checkboxAdmin {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.botaoAdmin {
+  align-self: flex-start;
+  background: var(--cor-cabecalho);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.botaoAdmin:hover:not(:disabled) {
+  background: var(--color-2);
+}
+
+.botaoAdmin:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.msgSucesso {
+  color: #15803d;
+  font-weight: 600;
+  margin: 0;
+}
+
+.msgErro {
+  color: #b91c1c;
+  font-weight: 600;
+  margin: 0;
+}
+
+.listaTopicosAdmin {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.itemTopicoAdmin {
+  padding: 12px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #f8fafc;
+}

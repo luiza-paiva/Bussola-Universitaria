@@ -26,7 +26,10 @@ Sistema web que reúne notícias da universidade, discentes, grupos de pesquisa,
 ## Como executar
 
 ### Pré-requisitos
-- Python 3.10+
+
+- Python 3.10+ (testado com `psycopg[binary]` para compatibilidade com wheels binárias sem compilação manual)
+- PostgreSQL 17 rodando localmente (porta `5432`) com o banco `bussola_universitaria` criado
+- Node.js e npm (para o front-end)
 - Git
 
 ### Back-end

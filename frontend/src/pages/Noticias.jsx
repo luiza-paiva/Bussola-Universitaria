@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { apiGet } from "../services/api";
 import "../styles/Carrossel.css";
 import "../styles/Noticias.css";
 import clipeIcon from "../assets/clipeDePapel.png";
-import noticiasData from "../data/noticias.json";
 
 const imagensCarrossel = [
   "https://placehold.co/1200x340/003785/ffffff?text=Banner+1+-+Bussola+Universitaria",
@@ -12,6 +12,37 @@ const imagensCarrossel = [
 
 function Noticias() {
   const [slideAtual, setSlideAtual] = useState(0);
+  const [noticias, setNoticias] = useState([]);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState("");
+
+  useEffect(() => {
+    let ativo = true;
+
+    async function carregarNoticias() {
+      try {
+        setCarregando(true);
+        setErro("");
+        const dados = await apiGet("/noticias");
+        if (ativo) {
+          setNoticias(Array.isArray(dados) ? dados : []);
+        }
+      } catch (err) {
+        if (ativo) {
+          setErro(err.message || "Não foi possível carregar as notícias.");
+        }
+      } finally {
+        if (ativo) {
+          setCarregando(false);
+        }
+      }
+    }
+
+    carregarNoticias();
+    return () => {
+      ativo = false;
+    };
+  }, []);
 
   function voltarSlide() {
     setSlideAtual((prev) => (prev === 0 ? imagensCarrossel.length - 1 : prev - 1));
@@ -47,15 +78,26 @@ function Noticias() {
 
       <h2>Notícias</h2>
 
+      {carregando && <p>Carregando notícias...</p>}
+      {erro && <p role="alert">{erro}</p>}
+
+      {!carregando && !erro && noticias.length === 0 && (
+        <p>Nenhuma notícia publicada no momento.</p>
+      )}
+
       <div className="noticias">
-        {noticiasData.map((noticia) => (
+        {noticias.map((noticia) => (
           <div key={noticia.id} className="cardNoticia">
             <h3>{noticia.titulo}</h3>
             <p>{noticia.resumo}</p>
             <div className="rodapeNoticia">
               <strong>Ler mais</strong>
-              {noticia.temAnexo && (
-                <button type="button" className="botaoArquivo">
+              {noticia.tem_anexo && (
+                <button
+                  type="button"
+                  className="botaoArquivo"
+                  onClick={() => noticia.anexo_url && window.open(noticia.anexo_url, "_blank")}
+                >
                   <img src={clipeIcon} alt="Anexo" />
                   Anexo
                 </button>

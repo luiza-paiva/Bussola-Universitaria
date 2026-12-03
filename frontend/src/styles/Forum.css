@@ -1,0 +1,120 @@
+.paginaForum {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.cardForum {
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cardForum h3 {
+  margin: 0;
+  color: var(--cor-cabecalho);
+}
+
+.formForum {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.campoForum {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.campoForum label {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.campoForum input,
+.campoForum textarea,
+.formResposta input {
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.95rem;
+  outline: none;
+}
+
+.campoForum input:focus,
+.campoForum textarea:focus,
+.formResposta input:focus {
+  border-color: var(--color-2);
+}
+
+.campoForum textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.botaoForum {
+  align-self: flex-start;
+  background: var(--cor-cabecalho);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.botaoForum:hover:not(:disabled) {
+  background: var(--color-2);
+}
+
+.botaoForum:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.listaRespostas {
+  border-top: 1px solid #e2e8f0;
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.listaRespostas h4 {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--color-2);
+}
+
+.itemResposta {
+  background: #f8fafc;
+  border-left: 3px solid var(--color-3);
+  padding: 8px 12px;
+  border-radius: 6px;
+  margin: 0;
+}
+
+.formResposta {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.formResposta input {
+  flex: 1;
+}
+
+.msgErro {
+  color: #b91c1c;
+  font-weight: 600;
+  margin: 0;
+}

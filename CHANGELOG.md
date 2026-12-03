@@ -1,7 +1,14 @@
 # Changelog
 
 ### Adicionado
-- Esqueleto do back-end com FastAPI e rota `/health`.
+- Banco de dados relacional em **PostgreSQL 17** (`bussola_universitaria`) integrado ao back-end.
+- Camada de persistência com **SQLAlchemy** (`backend/database.py` e `backend/models.py`) definindo as tabelas `usuarios`, `grupos_pesquisa`, `noticias`, `topicos_forum` e `respostas_forum`.
+- Validação de entrada e saída com **Pydantic** (`backend/schemas.py`).
+- Endpoints REST completos em `backend/main.py` (`GET` e `POST`) para **Notícias**, **Grupos de Pesquisa** (com filtro por área), **Fórum** (tópicos e respostas aninhadas) e **Usuários**, além de rota raiz de status (`/`).
+- Documentação interativa da API via Swagger UI (`/docs`) validada e operacional.
+- Configuração de **CORS** para comunicação entre o front-end (Vite) e a API FastAPI.
+- Camada de serviço HTTP no front-end (`frontend/src/services/api.js`) com funções `apiGet` e `apiPost` conectadas à API FastAPI.
+- Estilos dedicados para o Painel Administrativo (`frontend/src/styles/Admin.css`) e para o Fórum/FAQ (`frontend/src/styles/Forum.css`) seguindo a identidade visual do projeto.
 - Esqueleto do front-end com React (Vite).
 - Páginas iniciais: Notícias, Discentes, Grupos de Pesquisa, Grade e Dúvidas.
 - Menu de navegação com rotas (React Router).
@@ -12,11 +19,18 @@
 - Conteúdo inicial de notícias acadêmicas (PIBIC, TCC, monitoria e Semana Acadêmica) e suporte a ícone de anexo.
 
 ### Alterado
+- Integração das páginas **Notícias** (`Noticias.jsx`), **Docentes** (`Docentes.jsx`) e **Grupos de Pesquisa** (`Grupos.jsx`) com os endpoints da API REST (`GET /noticias`, `GET /usuarios`, `GET /grupos`), substituindo os arquivos `.json` estáticos e mantendo o layout original.
+- Implementação da página **Administrador** (`Admin.jsx`) integrada com `POST /noticias` para publicação de notícias com suporte a anexo e listagem de tópicos do fórum.
+- Implementação das páginas **Fórum** (`Forum.jsx`) e **FAQ** (`Faq.jsx`) integradas com `GET` e `POST` de tópicos e respostas, exibindo dúvidas institucionais e tópicos respondidos pela comunidade.
+- Estrutura e instruções de execução do back-end no `README.md` (uso de `python -m uvicorn main:app --reload` na pasta `backend/` e suporte a wheels binárias do `psycopg`).
 - Hierarquia de cores e tipografia em tons de azul e cinza-ardósia para melhor contraste em fundos claros.
 - Layout da tela de login para caixa branca centralizada com borda, sombra, maior respiro interno e dimensões responsivas ajustadas.
 - Cabeçalho dos cards de Discentes para exibir foto e nome lado a lado.
 - Estrutura e estilos do carrossel separados do JSX, controlando o slide ativo pelo CSS.
 
 ### Corrigido
+- Importação case-sensitive de `Docentes.css` em `frontend/src/pages/Docentes.jsx` para compatibilidade entre Windows e Linux.
+- Mapeamento dos campos retornados pela API em `snake_case` (`tem_anexo`, `anexo_url`, `lattes_url`, `area_label`, `status_vagas`, `contato_email`) nos componentes do front-end.
+- Resolução de caminhos de importação (`sys.path`) no `backend/main.py` e `backend/models.py` para suportar recarregamento automático (`--reload`) no Windows sem `ModuleNotFoundError`.
 - Diferença de largura entre os cards de notícias causada por cards fora do contêiner `.noticias`.
 - Sintaxe de transparência na borda de `.botaoArquivo` e dimensionamento do ícone de anexo para não estourar o botão.
