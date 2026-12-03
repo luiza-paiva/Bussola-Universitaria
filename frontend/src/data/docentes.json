@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "nome": "Fulano 1",
+    "bio": "Professor com atuação nas áreas de desenvolvimento de software e programação, interessado em tecnologias emergentes e no ensino de computação.",
+    "lattes": "#"
+  },
+  {
+    "id": 2,
+    "nome": "Fulano 2",
+    "bio": "Professor e pesquisador na área de Ciência de Dados, com interesse em inteligência artificial, análise de dados e pesquisa acadêmica.",
+    "lattes": "#"
+  },
+  {
+    "id": 3,
+    "nome": "Fulano 3",
+    "bio": "Professor com experiência em desenvolvimento web e banco de dados, atuando no ensino de tecnologias e no desenvolvimento de soluções computacionais.",
+    "lattes": "#"
+  },
+  {
+    "id": 4,
+    "nome": "Fulano 4",
+    "bio": "Professor com interesse em redes de computadores e segurança da informação, dedicando-se ao ensino e à pesquisa na área de tecnologia.",
+    "lattes": "#"
+  }
+]

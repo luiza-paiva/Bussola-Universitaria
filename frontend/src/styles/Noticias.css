@@ -45,7 +45,7 @@
 
 .botaoArquivo {
   background-color: #81C9FA;
-  width: auto; /* ou min-width: 110px; para não espremer em telas menores */
+  width: auto;
   height: 32px;
   padding: 0 14px;
   border-radius: 20px;

@@ -1,4 +1,4 @@
-.discentes {
+.docentes {
   width: 90vw;
   margin: 0 auto;
   display: flex;
@@ -6,7 +6,7 @@
   gap: 20px;
 }
 
-.cardDiscente {
+.cardDocente {
   width: 100%;
   padding: 24px 28px;
   background-color: #ffffff;
@@ -20,38 +20,38 @@
   margin-top: clamp(20px,4vh,50px);
 }
 
-.cabecalhoDiscente {
+.cabecalhoDocente {
   display: flex;
   align-items: center;
   gap: 16px;
 }
 
-.cabecalhoDiscente img {
+.cabecalhoDocente img {
   width: 56px;
   height: 56px;
   border-radius: 50%;
   object-fit: cover;
 }
 
-.cabecalhoDiscente h3 {
+.cabecalhoDocente h3 {
   margin: 0;
   color: var(--cor-cabecalho);
 }
 
-.cardDiscente p {
+.cardDocente p {
   margin: 0;
   color: #475569;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
 
-.cardDiscente a {
+.cardDocente a {
   color: var(--color-2);
   font-weight: 600;
   width: fit-content;
 }
 
-.cardDiscente a:hover {
+.cardDocente a:hover {
   color: var(--cor-cabecalho);
   text-decoration: underline;
 }

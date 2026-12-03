@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, Navigate, Routes, Route } from "react-router-dom";
 import { useAuth } from "./auth/contexto";
 import Noticias from "./pages/Noticias";
-import Discentes from "./pages/Discentes";
+import Docentes from "./pages/Docentes";
 import Grupos from "./pages/Grupos";
 import Forum from "./pages/Forum";
 import Faq from "./pages/Faq";
@@ -18,7 +18,7 @@ function App() {
       <header>
         <nav>
           <Link to="/">Notícias</Link>
-          <Link to="/discentes">Discentes</Link>
+          <Link to="/docentes">Docentes</Link>
           <Link to="/grupos">Grupos de Pesquisa</Link>
           <Link to="/forum">Forum</Link>
           <Link to="/faq">Dúvidas</Link>
@@ -51,7 +51,7 @@ function App() {
       <main>
         <Routes>
           <Route path="/" element={<Noticias />} />
-          <Route path="/discentes" element={<Discentes />} />
+          <Route path="/docentes" element={<Docentes />} />
           <Route path="/grupos" element={<Grupos />} />
           <Route path="/forum" element={<Forum />} />
           <Route path="/faq" element={<Faq />} />

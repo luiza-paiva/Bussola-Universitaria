@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "titulo": "Inscrições abertas para bolsas de Iniciação Científica (PIBIC 2026/2027)",
+    "resumo": "A Pró-Reitoria de Pesquisa informa que estão abertas até o dia 20 de dezembro as inscrições para submissão de projetos no edital PIBIC. Os interessados devem procurar os orientadores dos grupos de pesquisa cadastrados e anexar o plano de trabalho pelo sistema acadêmico.",
+    "temAnexo": true
+  },
+  {
+    "id": 2,
+    "titulo": "Calendário de defesa de TCC e bancas avaliadoras do semestre",
+    "resumo": "A coordenação divulgou o cronograma oficial das apresentações de Trabalho de Conclusão de Curso. As defesas ocorrerão de forma presencial no auditório principal e os discentes devem enviar a versão final em PDF com 48 horas de antecedência.",
+    "temAnexo": true
+  },
+  {
+    "id": 3,
+    "titulo": "Edital de monitoria remunerada e voluntária para disciplinas obrigatórias",
+    "resumo": "Estão abertas as inscrições para seleção de monitores nas áreas de Algoritmos, Estruturas de Dados e Banco de Dados. Podem participar estudantes regularmente matriculados que já tenham sido aprovados na disciplina pretendida.",
+    "temAnexo": true
+  },
+  {
+    "id": 4,
+    "titulo": "Semana Acadêmica de Tecnologia e Inovação abre chamada para minicursos",
+    "resumo": "Grupos de pesquisa, laboratórios e discentes podem submeter propostas de oficinas práticas e palestras para a programação da próxima Semana Acadêmica. Os participantes terão direito a certificado válido como atividade complementar.",
+    "temAnexo": true
+  }
+]

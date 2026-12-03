@@ -2,8 +2,8 @@ import { useState } from "react";
 import "../styles/Carrossel.css";
 import "../styles/Noticias.css";
 import clipeIcon from "../assets/clipeDePapel.png";
+import noticiasData from "../data/noticias.json";
 
-// Troque pelos seus imports de src/assets/ quando tiver as imagens
 const imagensCarrossel = [
   "https://placehold.co/1200x340/003785/ffffff?text=Banner+1+-+Bussola+Universitaria",
   "https://placehold.co/1200x340/1465BB/ffffff?text=Banner+2+-+Editais+e+Pesquisa",
@@ -48,61 +48,21 @@ function Noticias() {
       <h2>Notícias</h2>
 
       <div className="noticias">
-        <div className="cardNoticia">
-          <h3>Inscrições abertas para bolsas de Iniciação Científica (PIBIC 2026/2027)</h3>
-          <p>
-            A Pró-Reitoria de Pesquisa informa que estão abertas até o dia 20 de dezembro as inscrições para submissão de projetos no edital PIBIC. Os interessados devem procurar os orientadores dos grupos de pesquisa cadastrados e anexar o plano de trabalho pelo sistema acadêmico.
-          </p>
-          <div className="rodapeNoticia">
-            <strong>Ler mais</strong>
-            <button type="button" className="botaoArquivo">
-              <img src={clipeIcon} alt="Anexo" />
-              Anexo
-            </button>
+        {noticiasData.map((noticia) => (
+          <div key={noticia.id} className="cardNoticia">
+            <h3>{noticia.titulo}</h3>
+            <p>{noticia.resumo}</p>
+            <div className="rodapeNoticia">
+              <strong>Ler mais</strong>
+              {noticia.temAnexo && (
+                <button type="button" className="botaoArquivo">
+                  <img src={clipeIcon} alt="Anexo" />
+                  Anexo
+                </button>
+              )}
+            </div>
           </div>
-        </div>
-
-        <div className="cardNoticia">
-          <h3>Calendário de defesa de TCC e bancas avaliadoras do semestre</h3>
-          <p>
-            A coordenação divulgou o cronograma oficial das apresentações de Trabalho de Conclusão de Curso. As defesas ocorrerão de forma presencial no auditório principal e os discentes devem enviar a versão final em PDF com 48 horas de antecedência.
-          </p>
-          <div className="rodapeNoticia">
-            <strong>Ler mais</strong>
-            <button type="button" className="botaoArquivo">
-              <img src={clipeIcon} alt="Anexo" />
-              Anexo
-            </button>
-          </div>
-        </div>
-
-        <div className="cardNoticia">
-          <h3>Edital de monitoria remunerada e voluntária para disciplinas obrigatórias</h3>
-          <p>
-            Estão abertas as inscrições para seleção de monitores nas áreas de Algoritmos, Estruturas de Dados e Banco de Dados. Podem participar estudantes regularmente matriculados que já tenham sido aprovados na disciplina pretendida.
-          </p>
-          <div className="rodapeNoticia">
-            <strong>Ler mais</strong>
-            <button type="button" className="botaoArquivo">
-              <img src={clipeIcon} alt="Anexo" />
-              Anexo
-            </button>
-          </div>
-        </div>
-
-        <div className="cardNoticia">
-          <h3>Semana Acadêmica de Tecnologia e Inovação abre chamada para minicursos</h3>
-          <p>
-            Grupos de pesquisa, laboratórios e discentes podem submeter propostas de oficinas práticas e palestras para a programação da próxima Semana Acadêmica. Os participantes terão direito a certificado válido como atividade complementar.
-          </p>
-          <div className="rodapeNoticia">
-            <strong>Ler mais</strong>
-            <button type="button" className="botaoArquivo">
-              <img src={clipeIcon} alt="Anexo" />
-              Anexo
-            </button>
-          </div>
-        </div>
+        ))}
       </div>
     </section>
   );
