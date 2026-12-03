@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/contexto";
+import "../styles/Login.css";
 
 function Login() {
   const { entrar, entrarAnonimo } = useAuth();
@@ -22,25 +23,27 @@ function Login() {
 
   return (
     <section className="login">
-      <h2>Entrar</h2>
-      <form onSubmit={enviar}>
-        <input
-          placeholder="Matrícula ou usuário"
-          value={login}
-          onChange={(e) => setLogin(e.target.value)}
-        />
-        <input
-          type="password"
-          placeholder="Senha"
-          value={senha}
-          onChange={(e) => setSenha(e.target.value)}
-        />
-        {erro && <p className="erro">{erro}</p>}
-        <button type="submit">Entrar</button>
-      </form>
-      <button type="button" className="secundario" onClick={visitante}>
-        Entrar como anônimo
-      </button>
+      <div className="caixaLogin">
+        <h2>Entrar</h2>
+        <form onSubmit={enviar}>
+          <input
+            placeholder="Matrícula ou usuário"
+            value={login}
+            onChange={(e) => setLogin(e.target.value)}
+          />
+          <input
+            type="password"
+            placeholder="Senha"
+            value={senha}
+            onChange={(e) => setSenha(e.target.value)}
+          />
+          {erro && <p className="erro">{erro}</p>}
+          <button type="submit">Entrar</button>
+        </form>
+        <button type="button" className="secundario" onClick={visitante}>
+          Entrar como anônimo
+        </button>
+      </div>
     </section>
   );
 }

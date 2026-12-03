@@ -1,0 +1,57 @@
+.discentes {
+  width: 90vw;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.cardDiscente {
+  width: 100%;
+  padding: 24px 28px;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 55, 133, 0.06);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: clamp(20px,4vh,50px);
+}
+
+.cabecalhoDiscente {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.cabecalhoDiscente img {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.cabecalhoDiscente h3 {
+  margin: 0;
+  color: var(--cor-cabecalho);
+}
+
+.cardDiscente p {
+  margin: 0;
+  color: #475569;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.cardDiscente a {
+  color: var(--color-2);
+  font-weight: 600;
+  width: fit-content;
+}
+
+.cardDiscente a:hover {
+  color: var(--cor-cabecalho);
+  text-decoration: underline;
+}

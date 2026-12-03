@@ -1,0 +1,50 @@
+[
+  {
+    "id": 1,
+    "nome": "Núcleo de Sistemas Distribuídos e Avaliação de Desempenho",
+    "sigla": "NSDAD",
+    "area": "sd",
+    "areaLabel": "Sistemas Distribuídos",
+    "coordenador": "Prof. Dr. Exemplo Silva",
+    "vagas": "Vagas abertas",
+    "descricao": "Pesquisa modelagem de desempenho, sistemas distribuídos, redes e processamento em borda/nuvem com simulações e experimentos práticos.",
+    "contato": "nsdad@universidade.edu.br",
+    "lattes": "#"
+  },
+  {
+    "id": 2,
+    "nome": "Laboratório de IoT e Sistemas Embarcados",
+    "sigla": "LIOT",
+    "area": "iot",
+    "areaLabel": "Internet of Things",
+    "coordenador": "Profa. Dra. Exemplo Souza",
+    "vagas": "Vagas abertas",
+    "descricao": "Desenvolvimento de protótipos com sensores, microcontroladores, automação inteligente e coleta de dados em ambientes físicos.",
+    "contato": "liot@universidade.edu.br",
+    "lattes": "#"
+  },
+  {
+    "id": 3,
+    "nome": "Grupo de Inteligência Artificial Aplicada",
+    "sigla": "GIAA",
+    "area": "ia",
+    "areaLabel": "Inteligência Artificial",
+    "coordenador": "Prof. Dr. Exemplo Lima",
+    "vagas": "Inscrições encerradas",
+    "descricao": "Estudos em aprendizado de máquina, visão computacional, processamento de linguagem natural e aplicações educacionais e urbanas.",
+    "contato": "giaa@universidade.edu.br",
+    "lattes": "#"
+  },
+  {
+    "id": 4,
+    "nome": "Coletivo de Ciência de Dados e Análise",
+    "sigla": "CCDA",
+    "area": "dados",
+    "areaLabel": "Ciência de Dados",
+    "coordenador": "Profa. Dra. Exemplo Costa",
+    "vagas": "Vagas abertas",
+    "descricao": "Análise exploratória, visualização de dados, modelagem estatística e extração de informações a partir de bases públicas e acadêmicas.",
+    "contato": "ccda@universidade.edu.br",
+    "lattes": "#"
+  }
+]

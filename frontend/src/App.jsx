@@ -4,7 +4,7 @@ import { useAuth } from "./auth/contexto";
 import Noticias from "./pages/Noticias";
 import Discentes from "./pages/Discentes";
 import Grupos from "./pages/Grupos";
-import Grade from "./pages/Grade";
+import Forum from "./pages/Forum";
 import Faq from "./pages/Faq";
 import Login from "./pages/Login";
 import Admin from "./pages/Admin";
@@ -20,7 +20,7 @@ function App() {
           <Link to="/">Notícias</Link>
           <Link to="/discentes">Discentes</Link>
           <Link to="/grupos">Grupos de Pesquisa</Link>
-          <Link to="/grade">Grade</Link>
+          <Link to="/forum">Forum</Link>
           <Link to="/faq">Dúvidas</Link>
           {usuario?.papel === "admin" && <Link to="/admin">Painel</Link>}
         </nav>
@@ -53,7 +53,7 @@ function App() {
           <Route path="/" element={<Noticias />} />
           <Route path="/discentes" element={<Discentes />} />
           <Route path="/grupos" element={<Grupos />} />
-          <Route path="/grade" element={<Grade />} />
+          <Route path="/forum" element={<Forum />} />
           <Route path="/faq" element={<Faq />} />
           <Route path="/login" element={<Login />} />
           <Route

@@ -1,4 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Outfit:wght@600;700&display=swap");
 
 :root {
   --cor-cabecalho: #003785;
@@ -6,10 +8,18 @@
   --color-3: #2196F3;
   --color-4: #81C9FA;
   --color-5: #B9FFFF;
+  --cor-fonte: rgb(60, 60, 60);
 }
 
-*{
-  font-family: "Inter", Arial, sans-serif;
+
+
+* {
+  font-family: "DM Sans", sans-serif;
+  color: var(--cor-fonte);
+}
+
+h1, h2, h3 {
+  font-family: "Outfit", sans-serif;
 }
 
 a{
@@ -92,50 +102,10 @@ footer {
   padding: 16px;
 }
 
-.login {
-  max-width: 360px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.login form {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.login input {
-  padding: 10px 14px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-}
-
-.login button {
-  padding: 10px;
-  border: none;
-  border-radius: 8px;
-  background: var(--color-2);
-  color: white;
-  cursor: pointer;
-}
-
-.login button:hover {
-  background: var(--cor-cabecalho);
-}
-
-.login .secundario {
-  background: transparent;
-  color: var(--color-2);
-  border: 1px solid var(--color-2);
-}
-
-.login .secundario:hover {
-  background: var(--color-2);
+footer p{
   color: white;
 }
 
-.login .erro {
-  color: #b91c1c;
+body{
+  background-color: rgb(232, 240, 242);
 }

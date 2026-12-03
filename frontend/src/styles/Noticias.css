@@ -1,0 +1,71 @@
+.noticias {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch; /* Faz todos os cards esticarem até a mesma largura */
+  gap: 20px;
+  width: 100%;
+}
+
+.cardNoticia{
+    box-sizing: border-box;
+    background-color: rgb(255, 255, 255);
+    width: 95%;
+    height: auto;
+    margin: 0 auto;
+    border-radius: 10px;
+    border: 1px solid rgb(214, 214, 214);
+    /* box-shadow: -4px 4px 12px rgb(180, 180, 180); */
+    margin-top: clamp(20px,4vh,50px);
+}
+
+.cardNoticia p{
+    padding: 4%;
+}
+
+.cardNoticia h3{
+    margin-top: 20px;
+    margin-left: 20px;
+}
+
+.rodapeNoticia {
+  width: 100%;
+  box-sizing: border-box;
+  height: clamp(50px, 3vh, 100px);
+  padding: 5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.rodapeNoticia strong{
+    color: #1465BB;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.botaoArquivo {
+  background-color: #81C9FA;
+  width: auto; /* ou min-width: 110px; para não espremer em telas menores */
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 20px;
+  border: 1px solid rgb(128 128 128 / 50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.botaoArquivo img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
+.botaoArquivo:hover{
+    background-color: #1465BB;
+}
